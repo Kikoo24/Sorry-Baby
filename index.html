@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>A little something for you 💗</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================================================
+       DECORATIVE BACKGROUND LAYERS (hearts, clouds, sparkles)
+       These are purely visual and are filled in by script.js
+       ============================================================ -->
+  <div class="bg-gradient"></div>
+  <div class="bg-clouds" aria-hidden="true">
+    <span class="cloud cloud--1">☁️</span>
+    <span class="cloud cloud--2">☁️</span>
+    <span class="cloud cloud--3">☁️</span>
+  </div>
+  <div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+  <div id="cursorTrail" class="cursor-trail" aria-hidden="true"></div>
+
+  <!-- Layer where click sparkles / heart bursts / confetti are spawned -->
+  <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+  <!-- ============================================================
+       TOP BAR: music toggle + progress hearts
+       ============================================================ -->
+  <header class="topbar">
+    <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" title="Play music">
+      <span class="music-icon">🎵</span>
+      <span class="music-label">Music off</span>
+    </button>
+    <div id="progress" class="progress" aria-label="Progress"></div>
+  </header>
+
+  <!-- Hidden until the user turns it on. Source is set in script.js CONFIG. -->
+  <audio id="bgMusic" loop preload="none"></audio>
+
+  <main class="stage">
+
+    <!-- ========================= SCREEN 1: WELCOME ========================= -->
+    <section id="screen-welcome" class="screen is-active">
+      <div class="card card--welcome pop-in">
+        <div class="mascot" id="mascotWelcome">
+          <div class="mascot__face">◕‿◕</div>
+        </div>
+        <p class="kicker">psst…</p>
+        <h1 class="headline" id="welcomeHeadline">Hey… I made something for you 💗</h1>
+        <p class="subtext" id="welcomeSub">It's small, but I really meant every part of it.</p>
+        <button class="btn btn--primary bounce" id="openBtn" type="button">Open it ✨</button>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 2: ENVELOPE ========================= -->
+    <section id="screen-envelope" class="screen">
+      <div class="envelope-wrap pop-in">
+        <div class="envelope" id="envelope">
+          <div class="envelope__flap"></div>
+          <div class="envelope__body"></div>
+          <div class="envelope__letter">💌</div>
+        </div>
+        <p class="subtext">Tap the envelope…</p>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 3: APOLOGY MESSAGES ========================= -->
+    <section id="screen-apology" class="screen">
+      <div class="card card--message" id="messageCard">
+        <div class="mascot mascot--small" id="mascotMessage">
+          <div class="mascot__face">•ᴗ•</div>
+        </div>
+        <p class="message-text" id="messageText">…</p>
+        <button class="btn btn--primary bounce" id="nextBtn" type="button">Next 💗</button>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 4: THE QUESTION ========================= -->
+    <section id="screen-question" class="screen">
+      <div class="card card--question pop-in">
+        <div class="mascot" id="mascotQuestion">
+          <div class="mascot__face">｡•́︿•̀｡</div>
+        </div>
+        <h2 class="headline" id="questionText">So… can you forgive me? 🥺💗</h2>
+        <div class="answer-buttons">
+          <button class="btn btn--yes bounce" id="yesBtn" type="button">Yes, I forgive you 💗</button>
+          <button class="btn btn--no" id="noBtn" type="button">No, I won't forgive you 😤</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 5: CELEBRATION ========================= -->
+    <section id="screen-celebration" class="screen">
+      <div class="card card--celebration pop-in">
+        <div class="mascot mascot--happy" id="mascotCelebration">
+          <div class="mascot__face">≧◡≦</div>
+        </div>
+        <div id="celebrationLines" class="stacked-lines"></div>
+        <button class="btn btn--primary bounce" id="lastThingBtn" type="button">One last thing… 💗</button>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 6: LOVE LETTER ========================= -->
+    <section id="screen-letter" class="screen">
+      <div class="letter-paper pop-in">
+        <h2 class="letter-title" id="letterTitle">A little letter for you 💌</h2>
+        <div class="letter-body" id="letterBody"></div>
+        <p class="letter-sign" id="letterSign">— Kiki💗</p>
+
+        <!-- Optional photo / polaroid section. Add your own images in script.js CONFIG. -->
+        <div id="polaroids" class="polaroids"></div>
+
+        <button class="btn btn--soft bounce" id="restartBtn" type="button">Read it again from the start 🔁</button>
+      </div>
+    </section>
+
+    <!-- ========================= SCREEN 7: GENTLE "NO" RESPONSE ========================= -->
+    <section id="screen-no" class="screen">
+      <div class="card card--gentle pop-in">
+        <div class="mascot" id="mascotNo">
+          <div class="mascot__face">◞‸◟</div>
+        </div>
+        <div id="noLines" class="stacked-lines"></div>
+        <button class="btn btn--soft bounce" id="noRestartBtn" type="button">Go back to the start 🔁</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Tiny hidden easter egg: a clickable heart in the corner -->
+  <button id="secretHeart" class="secret-heart" type="button" title="?">🤍</button>
+  <div id="secretMsg" class="secret-msg"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

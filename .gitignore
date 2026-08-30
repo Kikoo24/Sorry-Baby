@@ -1,0 +1,10 @@
+# Audio is kept out of the repo (large + third-party music).
+# Keep your own copy of "sparks.mp3" next to the HTML locally.
+*.mp3
+*.zip
+
+# Local bundle folder for sending the site
+keke-apology-site/
+
+.DS_Store
+Thumbs.db

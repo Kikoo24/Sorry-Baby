@@ -1,0 +1,901 @@
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700&family=Gaegu:wght@400;700&display=swap"
+  rel="stylesheet"
+/>
+<title>A Little Letter for Keke</title>
+
+<style>
+  /* =====================================================================
+     A LITTLE LETTER FOR KEKE — single-file version (send this anywhere)
+     One committed visual world: soft pastel, hand-lettered, dreamy.
+     Every colour is set explicitly so it holds on any background.
+     ===================================================================== */
+
+  /* ---------- theme tokens ---------- */
+  :root {
+    --pink:          #ffd1e3;
+    --pink-deep:     #ff9ec4;
+    --rose:          #ff6fa5;   /* the one bold accent — used sparingly */
+    --peach:         #ffe0cf;
+    --cream:         #fff6ec;
+    --lavender:      #e7ddff;
+    --lavender-deep: #c9b8ff;
+    --white:         #ffffff;
+
+    --ink:      #6b4a5a;        /* plum-biased near-black for text */
+    --ink-soft: #9c7d8c;
+
+    --shadow:      0 18px 44px rgba(201, 143, 178, 0.30);
+    --shadow-soft: 0 8px 22px rgba(201, 143, 178, 0.20);
+
+    --radius:    28px;
+    --radius-sm: 16px;
+
+    --font-head: "Baloo 2", ui-rounded, system-ui, sans-serif;
+    --font-hand: "Gaegu", "Comic Sans MS", ui-rounded, system-ui, cursive;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: var(--font-head);
+    color: var(--ink);
+    /* explicit ground so the page never borrows a dark host background */
+    background: var(--pink);
+    overflow-x: hidden;
+    position: relative;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- background layers ---------- */
+  .bg-gradient {
+    position: fixed; inset: 0; z-index: -3;
+    background: linear-gradient(160deg, var(--lavender) 0%, var(--pink) 35%, var(--peach) 70%, var(--cream) 100%);
+    background-size: 200% 200%;
+    animation: gradientDrift 20s ease-in-out infinite;
+  }
+  @keyframes gradientDrift {
+    0%, 100% { background-position: 0% 0%; }
+    50%      { background-position: 100% 100%; }
+  }
+
+  .bg-clouds { position: fixed; inset: 0; z-index: -2; pointer-events: none; }
+  .cloud {
+    position: absolute; font-size: 3rem; opacity: 0.7;
+    filter: drop-shadow(0 6px 8px rgba(255, 255, 255, 0.6));
+    animation: cloudFloat linear infinite;
+  }
+  .cloud--1 { top: 12%; left: -15%; animation-duration: 46s; }
+  .cloud--2 { top: 38%; left: -25%; animation-duration: 64s; font-size: 4.5rem; opacity: 0.5; }
+  .cloud--3 { top: 68%; left: -20%; animation-duration: 54s; font-size: 2.4rem; }
+  @keyframes cloudFloat { from { transform: translateX(0); } to { transform: translateX(135vw); } }
+
+  .floating-hearts { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .floating-hearts .fh {
+    position: absolute; bottom: -40px; font-size: 1.4rem; opacity: 0;
+    animation: riseUp linear forwards;
+  }
+  @keyframes riseUp {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
+    10%  { opacity: 0.9; }
+    90%  { opacity: 0.9; }
+    100% { transform: translateY(-110vh) rotate(320deg) scale(1.1); opacity: 0; }
+  }
+
+  /* ---------- fx layer: sparkles / bursts / confetti ---------- */
+  .fx-layer { position: fixed; inset: 0; z-index: 50; pointer-events: none; overflow: hidden; }
+  .spark { position: absolute; animation: sparkPop 700ms ease-out forwards; }
+  @keyframes sparkPop {
+    0%   { transform: translate(0, 0) scale(0.2); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1.1); opacity: 0; }
+  }
+  .burst-heart { position: absolute; font-size: 1.6rem; animation: burstFly 900ms cubic-bezier(.22, 1, .36, 1) forwards; }
+  @keyframes burstFly {
+    0%   { transform: translate(0, 0) scale(0.3); opacity: 1; }
+    70%  { opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(1); opacity: 0; }
+  }
+  .confetti { position: absolute; top: -20px; font-size: 1.2rem; animation: confettiFall linear forwards; }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0.9; }
+  }
+
+  .cursor-trail { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+  .trail-dot {
+    position: absolute; font-size: 0.9rem; transform: translate(-50%, -50%);
+    animation: trailFade 650ms ease-out forwards;
+  }
+  @keyframes trailFade {
+    from { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+    to   { opacity: 0;   transform: translate(-50%, -60%) scale(0.4); }
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 18px;
+  }
+  .music-toggle {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: none; padding: 9px 14px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px);
+    color: var(--ink); font-family: var(--font-head); font-weight: 600; font-size: 0.85rem;
+    cursor: pointer; box-shadow: var(--shadow-soft);
+    transition: transform .15s ease, background .2s ease;
+  }
+  .music-toggle:hover { transform: translateY(-1px); }
+  .music-toggle:active { transform: scale(0.96); }
+  .music-toggle:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
+  .music-toggle.is-on { background: var(--pink-deep); color: #fff; }
+  .music-toggle.is-on .music-icon { animation: spin 3s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .progress {
+    display: flex; gap: 7px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+    padding: 8px 12px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55); backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-soft); max-width: 58vw; overflow: hidden;
+  }
+  .progress .dot { font-size: 0.85rem; filter: grayscale(1) opacity(0.55); transition: transform .3s ease, filter .3s ease; }
+  .progress .dot.is-done { filter: none; }
+  .progress .dot.is-current { filter: none; transform: scale(1.35); animation: heartbeat 1s ease-in-out infinite; }
+  @keyframes heartbeat { 0%, 100% { transform: scale(1.25); } 50% { transform: scale(1.5); } }
+
+  /* ---------- stage / screens ---------- */
+  .stage {
+    position: relative; z-index: 10; min-height: 100dvh;
+    display: grid; place-items: center; padding: 92px 20px 52px;
+  }
+  .screen {
+    grid-area: 1 / 1; width: 100%; max-width: 560px;
+    display: flex; justify-content: center;
+    opacity: 0; visibility: hidden;
+    transform: translateY(24px) scale(0.98);
+    transition: opacity .6s ease, transform .6s cubic-bezier(.22, 1, .36, 1), visibility .6s;
+    pointer-events: none;
+  }
+  .screen.is-active {
+    opacity: 1; visibility: visible; transform: translateY(0) scale(1); pointer-events: auto;
+  }
+  .screen.is-leaving { opacity: 0; transform: translateY(-24px) scale(0.98); }
+
+  /* ---------- cards ---------- */
+  .card {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px);
+    border: 3px solid #fff; border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 40px 30px 34px; text-align: center; position: relative;
+  }
+  .card::before {
+    content: "🎀"; position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    font-size: 1.9rem; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
+  }
+
+  .pop-in { animation: popIn .6s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes popIn {
+    from { transform: scale(0.85) translateY(20px); opacity: 0; }
+    to   { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .kicker { font-family: var(--font-hand); font-size: 1.1rem; color: var(--ink-soft); margin-bottom: 6px; }
+  .headline {
+    font-family: var(--font-head); font-weight: 700;
+    font-size: clamp(1.4rem, 5vw, 2rem); line-height: 1.3; margin-bottom: 12px;
+    text-wrap: balance;
+  }
+  .subtext { font-family: var(--font-hand); font-size: 1.15rem; color: var(--ink-soft); margin-bottom: 24px; text-wrap: balance; }
+
+  .message-text {
+    font-family: var(--font-hand); font-size: clamp(1.4rem, 6vw, 1.9rem); font-weight: 700;
+    line-height: 1.4; margin: 18px 0 26px; min-height: 3.2em;
+    display: flex; align-items: center; justify-content: center; text-wrap: balance;
+  }
+  .stacked-lines p {
+    font-family: var(--font-hand); font-size: clamp(1.2rem, 5vw, 1.6rem); font-weight: 700;
+    line-height: 1.5; margin: 8px 0; opacity: 0; transform: translateY(10px);
+    animation: lineIn .5s ease forwards; text-wrap: balance;
+  }
+  @keyframes lineIn { to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- mascot ---------- */
+  .mascot {
+    width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--pink) 90%);
+    border: 3px solid #fff; box-shadow: var(--shadow-soft);
+    display: grid; place-items: center; animation: mascotBob 2.6s ease-in-out infinite;
+  }
+  .mascot--small { width: 64px; height: 64px; }
+  .mascot__face { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; color: var(--ink); }
+  @keyframes mascotBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-7px) rotate(3deg); }
+  }
+  .mascot--happy { animation: mascotHop .5s ease-in-out infinite; background: radial-gradient(circle at 35% 30%, #fff, var(--lavender-deep) 95%); }
+  @keyframes mascotHop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%      { transform: translateY(-10px) scale(1.05); }
+  }
+
+  /* ---------- buttons ---------- */
+  .btn {
+    font-family: var(--font-head); font-weight: 700; font-size: 1rem;
+    border: none; border-radius: 999px; padding: 14px 26px; cursor: pointer;
+    color: #fff; box-shadow: var(--shadow-soft);
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    touch-action: manipulation;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); filter: brightness(1.04); }
+  .btn:active { transform: scale(0.94); }
+  .btn:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+
+  .btn--primary { background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep)); }
+  .btn--yes     { background: linear-gradient(135deg, #ff8fbe, var(--rose)); }
+  .btn--soft    { background: linear-gradient(135deg, var(--lavender-deep), var(--pink-deep)); }
+  .btn--no      { background: #fff; color: var(--ink-soft); border: 2px dashed var(--pink-deep); box-shadow: none; }
+
+  .bounce { animation: btnBounce 2.4s ease-in-out infinite; }
+  @keyframes btnBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+  .answer-buttons {
+    display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center;
+    margin-top: 10px; min-height: 120px; position: relative;
+  }
+  .btn--no.is-dodging {
+    position: fixed; z-index: 60;
+    transition: left .35s cubic-bezier(.22, 1, .36, 1), top .35s cubic-bezier(.22, 1, .36, 1);
+  }
+
+  /* ---------- envelope ---------- */
+  .envelope-wrap { text-align: center; }
+  .envelope {
+    width: min(280px, 76vw); height: min(190px, 52vw); margin: 0 auto 18px;
+    position: relative; cursor: pointer; filter: drop-shadow(var(--shadow)); transition: transform .3s ease;
+  }
+  .envelope:hover { transform: translateY(-4px) rotate(-1deg); }
+  .envelope__body { position: absolute; inset: 0; background: linear-gradient(135deg, var(--peach), var(--pink)); border-radius: 14px; border: 3px solid #fff; }
+  .envelope__flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 55%;
+    background: linear-gradient(135deg, var(--pink-deep), var(--lavender-deep));
+    clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 14px 14px 0 0;
+    transform-origin: top; transition: transform .6s ease; z-index: 3;
+  }
+  .envelope__letter {
+    position: absolute; left: 50%; top: 55%; transform: translate(-50%, -20%);
+    font-size: 2.6rem; transition: transform .7s ease, opacity .5s ease; z-index: 2;
+  }
+  .envelope.is-open .envelope__flap { transform: rotateX(180deg); }
+  .envelope.is-open .envelope__letter { transform: translate(-50%, -160%) scale(1.3); }
+
+  /* ---------- love letter ---------- */
+  .letter-paper {
+    width: 100%; max-width: 560px;
+    background:
+      repeating-linear-gradient(transparent, transparent 31px, rgba(201, 184, 255, 0.35) 32px),
+      var(--cream);
+    border: 3px solid #fff; border-radius: var(--radius-sm); box-shadow: var(--shadow);
+    padding: 34px 28px; text-align: left;
+  }
+  .letter-title { font-family: var(--font-head); font-weight: 700; font-size: 1.4rem; text-align: center; margin-bottom: 16px; }
+  .letter-body { font-family: var(--font-hand); font-size: 1.25rem; line-height: 2rem; white-space: pre-wrap; color: var(--ink); }
+  .letter-sign { font-family: var(--font-hand); font-size: 1.2rem; text-align: right; margin: 14px 0 22px; color: var(--ink-soft); }
+
+  .polaroids { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 22px; }
+  .polaroid {
+    background: #fff; padding: 10px 10px 26px; border-radius: 6px; box-shadow: var(--shadow-soft);
+    transform: rotate(var(--tilt, -3deg)); transition: transform .25s ease; max-width: 150px;
+  }
+  .polaroid:hover { transform: rotate(0) scale(1.05); }
+  .polaroid img { display: block; width: 100%; height: 120px; object-fit: cover; border-radius: 3px; background: var(--lavender); }
+  .polaroid span { display: block; text-align: center; font-family: var(--font-hand); font-size: 0.95rem; color: var(--ink-soft); margin-top: 6px; }
+
+  /* ---------- secret heart ---------- */
+  .secret-heart {
+    position: fixed; right: 14px; bottom: 14px; z-index: 35; border: none; background: transparent;
+    font-size: 1.4rem; cursor: pointer; opacity: 0.5; transition: transform .2s ease, opacity .2s ease;
+  }
+  .secret-heart:hover { opacity: 1; transform: scale(1.3) rotate(12deg); }
+  .secret-heart:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; opacity: 1; }
+  .secret-msg {
+    position: fixed; right: 14px; bottom: 52px; z-index: 35; max-width: 240px;
+    background: #fff; border: 2px solid var(--pink-deep); border-radius: 14px; padding: 10px 14px;
+    font-family: var(--font-hand); font-size: 1rem; color: var(--ink); box-shadow: var(--shadow-soft);
+    opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .3s ease, transform .3s ease;
+  }
+  .secret-msg.is-show { opacity: 1; transform: translateY(0); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 480px) {
+    .card { padding: 34px 20px 28px; }
+    .topbar { padding: 10px 12px; }
+    .music-label { display: none; }
+    .progress { max-width: 52vw; }
+    .stage { padding: 82px 14px 40px; }
+    .answer-buttons { flex-direction: column; }
+    .btn { width: 100%; }
+    .btn--no.is-dodging { width: auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+</style>
+
+<!-- ================= decorative background ================= -->
+<div class="bg-gradient"></div>
+<div class="bg-clouds" aria-hidden="true">
+  <span class="cloud cloud--1">☁️</span>
+  <span class="cloud cloud--2">☁️</span>
+  <span class="cloud cloud--3">☁️</span>
+</div>
+<div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+<div id="cursorTrail" class="cursor-trail" aria-hidden="true"></div>
+<div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
+
+<!-- ================= top bar ================= -->
+<header class="topbar">
+  <button id="musicToggle" class="music-toggle" type="button" aria-pressed="false" title="Music">
+    <span class="music-icon" aria-hidden="true">🎵</span>
+    <span class="music-label">Music</span>
+  </button>
+  <div id="progress" class="progress" aria-label="Progress"></div>
+</header>
+<audio id="bgMusic" loop preload="none"></audio>
+
+<main class="stage">
+  <!-- welcome -->
+  <section id="screen-welcome" class="screen is-active">
+    <div class="card card--welcome pop-in">
+      <div class="mascot"><div class="mascot__face">◕‿◕</div></div>
+      <p class="kicker">psst…</p>
+      <h1 class="headline" id="welcomeHeadline">Hey… I made something for you 💗</h1>
+      <p class="subtext" id="welcomeSub">It's small, but I really meant every part of it.</p>
+      <button class="btn btn--primary bounce" id="openBtn" type="button">Open it ✨</button>
+    </div>
+  </section>
+
+  <!-- envelope -->
+  <section id="screen-envelope" class="screen">
+    <div class="envelope-wrap pop-in">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Open the envelope">
+        <div class="envelope__flap"></div>
+        <div class="envelope__body"></div>
+        <div class="envelope__letter">💌</div>
+      </div>
+      <p class="subtext">Tap the envelope…</p>
+    </div>
+  </section>
+
+  <!-- apology messages -->
+  <section id="screen-apology" class="screen">
+    <div class="card card--message" id="messageCard">
+      <div class="mascot mascot--small" id="mascotMessage"><div class="mascot__face">•ᴗ•</div></div>
+      <p class="message-text" id="messageText">…</p>
+      <button class="btn btn--primary bounce" id="nextBtn" type="button">Next 💗</button>
+    </div>
+  </section>
+
+  <!-- the question -->
+  <section id="screen-question" class="screen">
+    <div class="card card--question pop-in">
+      <div class="mascot"><div class="mascot__face">｡•́︿•̀｡</div></div>
+      <h2 class="headline" id="questionText">So… can you forgive me? 🥺💗</h2>
+      <div class="answer-buttons">
+        <button class="btn btn--yes bounce" id="yesBtn" type="button">Yes, I forgive you 💗</button>
+        <button class="btn btn--no" id="noBtn" type="button">No, I won't forgive you 😤</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- celebration -->
+  <section id="screen-celebration" class="screen">
+    <div class="card card--celebration pop-in">
+      <div class="mascot mascot--happy"><div class="mascot__face">≧◡≦</div></div>
+      <div id="celebrationLines" class="stacked-lines"></div>
+      <button class="btn btn--primary bounce" id="lastThingBtn" type="button">One last thing… 💗</button>
+    </div>
+  </section>
+
+  <!-- love letter -->
+  <section id="screen-letter" class="screen">
+    <div class="letter-paper pop-in">
+      <h2 class="letter-title" id="letterTitle">A little letter for you 💌</h2>
+      <div class="letter-body" id="letterBody"></div>
+      <p class="letter-sign" id="letterSign">— Kiki</p>
+      <div id="polaroids" class="polaroids"></div>
+      <button class="btn btn--soft bounce" id="restartBtn" type="button">Read it again from the start 🔁</button>
+    </div>
+  </section>
+
+  <!-- gentle "no" -->
+  <section id="screen-no" class="screen">
+    <div class="card card--gentle pop-in">
+      <div class="mascot"><div class="mascot__face">◞‸◟</div></div>
+      <div id="noLines" class="stacked-lines"></div>
+      <button class="btn btn--soft bounce" id="noRestartBtn" type="button">Go back to the start 🔁</button>
+    </div>
+  </section>
+</main>
+
+<button id="secretHeart" class="secret-heart" type="button" title="a hidden note" aria-label="A hidden note">🤍</button>
+<div id="secretMsg" class="secret-msg" role="status"></div>
+
+<script>
+  /* =====================================================================
+     ✏️  EVERYTHING YOU CUSTOMISE IS IN THIS "CONFIG" OBJECT.
+         Names, messages, the letter, buttons, music, photos — all here.
+     ===================================================================== */
+  const CONFIG = {
+
+    /* ---------- names ---------- */
+    herName: "Keke",
+    myName:  "Kiki",            // <-- put your name / nickname here
+
+    /* ---------- welcome screen ---------- */
+    welcome: {
+      headline: "Hey Keke… I made something for you 💗",
+      subtext:  "It's small, but I really meant every part of it.",
+      openButton: "Open it ✨",
+    },
+
+    /* ---------- apology messages (shown one at a time) ---------- */
+    messages: [
+      "I know I messed up…",
+      "And I'm really sorry.",
+      "I never wanted to make you upset.",
+      "You mean so much to me.",
+      "I know saying sorry doesn't automatically fix everything…",
+      "But I wanted you to know that I really mean it.",
+      "You deserve better from me.",
+      "And I'll try to do better.",
+    ],
+    heartBurstOnMessages: [4, 8],            // 1-based message numbers that get a heart burst
+    nextButtonLabels: ["Next 💗", "Continue 🌸", "Okay… 🥺", "Go on ✨", "And then? 💫"],
+
+    /* ---------- the question ---------- */
+    question: {
+      text: "So… can you forgive me? 🥺💗",
+      yesButton: "Yes, I forgive you 💗",
+      noButton:  "No, I won't forgive you 😤",
+      noTeases: [
+        "Are you sure? 🥺",
+        "Pleaseee 😭",
+        "Think again 💔",
+        "One more chance? 🥹",
+        "Don't be like that 🥺👉👈",
+        "I made you a whole website though 😩",
+      ],
+      dodgesBeforeClickable: 5,              // after this many dodges, "No" really works
+    },
+
+    /* ---------- celebration (after "Yes") ---------- */
+    celebration: {
+      lines: [
+        "YAYYYY 💗",
+        "Thank you for forgiving me.",
+        "I love you, and I promise I'll keep trying to be better.",
+      ],
+      lastThingButton: "One last thing… 💗",
+    },
+
+    /* ---------- the long love letter ----------
+       Write freely. Blank lines become paragraph breaks.
+       {{her}} and {{me}} are filled in automatically.               */
+    letter: {
+      title: "A little letter for you 💌",
+      body:
+`Hi {{her}},
+
+I've been thinking a lot about what happened, and about you.
+
+You matter to me more than I sometimes show, and I'm sorry for the moment I made you feel small instead of loved. That's not who I want to be for you.
+
+I'm not asking you to pretend it didn't happen. I just want you to know I see it, I understand why it hurt, and I'm going to put in the effort to be better, not with words but with actions.
+
+Thank you for being patient with me. Thank you for being you.
+
+I love you so muchh.`,
+      signature: "— {{me}}",
+    },
+
+    /* ---------- gentle response (after "No") ---------- */
+    noResponse: {
+      lines: [
+        "I understand.",
+        "You don't have to forgive me immediately.",
+        "I'm still sorry, and I'll respect how you feel.",
+        "I'm here whenever you're ready. 💗",
+      ],
+    },
+
+    /* ---------- music: "Sparks" by Coldplay ----------
+       • src:  plays automatically when the "sparks.mp3" file sits next to this
+               page (opening the folder/zip locally, or self-hosting e.g. GitHub
+               Pages). If the file isn't found it quietly falls back to `link`.
+         • link: tapping 🎵 opens the song in a new tab so she can press play.
+                 Used on the hosted share-link, where the mp3 can't travel along. */
+    music: {
+      src:  "sparks.mp3",
+      link: "https://www.youtube.com/results?search_query=coldplay+sparks",
+      labelOff:  "Play “Sparks” 🎵",
+      labelOn:   "Sparks ♫",
+      labelLink: "opening the song ↗",
+      volume: 0.5,
+    },
+
+    /* ---------- photos (optional) ----------
+       Only works if you host this page with the image files beside it.
+       Example: { src: "us1.jpg", caption: "you & me 💕" }               */
+    polaroids: [
+      // { src: "photo1.jpg", caption: "our first trip 💕" },
+    ],
+
+    /* ---------- secret heart (bottom-right corner) ---------- */
+    secretMessages: [
+      "you found the hidden heart 🤍 → i love you, Keke",
+      "psst… you're the best thing that's happened to me",
+      "extra hidden hug incoming 🫂💗",
+    ],
+
+    /* ---------- extras ---------- */
+    cursorTrail: true,
+    floatingHeartsRate: 900,                 // ms between background hearts (lower = more)
+  };
+
+
+  /* =====================================================================
+     ⚙️  ENGINE — you don't normally need to edit below here.
+     ===================================================================== */
+  document.addEventListener("DOMContentLoaded", () => {
+    const $  = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    const rand = (a, b) => Math.random() * (b - a) + a;
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const fill = (str) => String(str)
+      .replaceAll("{{her}}", CONFIG.herName)
+      .replaceAll("{{me}}",  CONFIG.myName);
+    const isTouch = window.matchMedia("(hover: none)").matches || "ontouchstart" in window;
+
+    /* ---------- cinematic screen switch ---------- */
+    let currentScreen = $("#screen-welcome");
+    function goTo(id) {
+      const next = document.getElementById(id);
+      if (!next || next === currentScreen) return;
+      const leaving = currentScreen;
+      leaving.classList.add("is-leaving");
+      setTimeout(() => {
+        leaving.classList.remove("is-active", "is-leaving");
+        next.classList.add("is-active");
+        currentScreen = next;
+        const card = next.querySelector(".card, .letter-paper, .envelope-wrap");
+        if (card) { card.classList.remove("pop-in"); void card.offsetWidth; card.classList.add("pop-in"); }
+      }, 450);
+    }
+
+    /* ---------- progress hearts ---------- */
+    const totalSteps = CONFIG.messages.length + 1;
+    const progressEl = $("#progress");
+    for (let i = 0; i < totalSteps; i++) {
+      const d = document.createElement("span");
+      d.className = "dot"; d.textContent = "💗";
+      progressEl.appendChild(d);
+    }
+    function setProgress(step) {
+      $$("#progress .dot").forEach((d, i) => {
+        d.classList.toggle("is-done", i < step);
+        d.classList.toggle("is-current", i === step);
+      });
+    }
+    setProgress(-1);
+
+    /* ---------- effects ---------- */
+    const fxLayer = $("#fxLayer");
+    function sparkleAt(x, y) {
+      const icons = ["✨", "⭐", "💫", "🌟", "💗"];
+      for (let i = 0; i < 10; i++) {
+        const s = document.createElement("span");
+        s.className = "spark"; s.textContent = pick(icons);
+        s.style.left = x + "px"; s.style.top = y + "px";
+        s.style.setProperty("--dx", rand(-60, 60) + "px");
+        s.style.setProperty("--dy", rand(-70, 20) + "px");
+        s.style.fontSize = rand(0.7, 1.4) + "rem";
+        fxLayer.appendChild(s);
+        setTimeout(() => s.remove(), 750);
+      }
+    }
+    function heartBurstAt(x, y) {
+      const hearts = ["💗", "💖", "💓", "💞", "❤️", "🩷"];
+      for (let i = 0; i < 16; i++) {
+        const h = document.createElement("span");
+        h.className = "burst-heart"; h.textContent = pick(hearts);
+        h.style.left = x + "px"; h.style.top = y + "px";
+        const angle = (Math.PI * 2 * i) / 16, dist = rand(70, 150);
+        h.style.setProperty("--dx", Math.cos(angle) * dist + "px");
+        h.style.setProperty("--dy", Math.sin(angle) * dist + "px");
+        fxLayer.appendChild(h);
+        setTimeout(() => h.remove(), 950);
+      }
+    }
+    function confettiRain(duration = 2600) {
+      const bits = ["💗", "💖", "✨", "🌸", "⭐", "🎀", "💜", "🩷", "🫧"];
+      const end = Date.now() + duration;
+      (function frame() {
+        for (let i = 0; i < 3; i++) {
+          const c = document.createElement("span");
+          c.className = "confetti"; c.textContent = pick(bits);
+          c.style.left = rand(0, 100) + "vw";
+          c.style.fontSize = rand(0.9, 1.7) + "rem";
+          c.style.animationDuration = rand(2.2, 4) + "s";
+          fxLayer.appendChild(c);
+          setTimeout(() => c.remove(), 4200);
+        }
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+    $$(".btn").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        const r = el.getBoundingClientRect();
+        sparkleAt(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+      });
+    });
+
+    /* ---------- floating background hearts ---------- */
+    const fhLayer = $("#floatingHearts");
+    function spawnFloatingHeart() {
+      const h = document.createElement("span");
+      h.className = "fh";
+      h.textContent = pick(["💗", "💖", "🩷", "💕", "🌸", "✨", "💜"]);
+      h.style.left = rand(0, 100) + "vw";
+      h.style.fontSize = rand(0.9, 1.9) + "rem";
+      h.style.animationDuration = rand(7, 14) + "s";
+      fhLayer.appendChild(h);
+      setTimeout(() => h.remove(), 15000);
+    }
+    setInterval(spawnFloatingHeart, CONFIG.floatingHeartsRate);
+    for (let i = 0; i < 6; i++) setTimeout(spawnFloatingHeart, i * 300);
+
+    /* ---------- cursor trail (desktop) ---------- */
+    if (CONFIG.cursorTrail && !isTouch) {
+      const trail = $("#cursorTrail");
+      let last = 0;
+      document.addEventListener("mousemove", (e) => {
+        const now = Date.now();
+        if (now - last < 45) return;
+        last = now;
+        const d = document.createElement("span");
+        d.className = "trail-dot";
+        d.textContent = pick(["💗", "✨", "🩷", "·"]);
+        d.style.left = e.clientX + "px"; d.style.top = e.clientY + "px";
+        trail.appendChild(d);
+        setTimeout(() => d.remove(), 650);
+      });
+    }
+
+    /* ---------- music toggle (off by default, never autoplays) ---------- */
+    const music = $("#bgMusic");
+    const musicBtn = $("#musicToggle");
+    const musicLabel = musicBtn.querySelector(".music-label");
+    let musicMode = "none";
+    if (CONFIG.music.src) { music.src = CONFIG.music.src; music.volume = CONFIG.music.volume; musicMode = "file"; }
+    else if (CONFIG.music.link) { musicMode = "link"; }
+    musicLabel.textContent = CONFIG.music.labelOff;
+
+    // If the mp3 can't be loaded (e.g. on the hosted share-link), fall back to the link.
+    music.addEventListener("error", () => {
+      if (musicMode === "file") {
+        musicMode = CONFIG.music.link ? "link" : "none";
+        musicBtn.classList.remove("is-on");
+        musicBtn.setAttribute("aria-pressed", "false");
+        musicLabel.textContent = CONFIG.music.labelOff;
+      }
+    });
+
+    let musicOn = false;
+    musicBtn.addEventListener("click", () => {
+      if (musicMode === "link") {
+        window.open(CONFIG.music.link, "_blank", "noopener");
+        musicLabel.textContent = CONFIG.music.labelLink;
+        setTimeout(() => (musicLabel.textContent = CONFIG.music.labelOff), 2200);
+        return;
+      }
+      if (musicMode === "none") {
+        musicLabel.textContent = "add a song 🎧";
+        setTimeout(() => (musicLabel.textContent = CONFIG.music.labelOff), 1800);
+        return;
+      }
+      musicOn = !musicOn;
+      if (musicOn) {
+        music.play().then(() => {
+          musicBtn.classList.add("is-on");
+          musicBtn.setAttribute("aria-pressed", "true");
+          musicLabel.textContent = CONFIG.music.labelOn;
+        }).catch(() => {
+          // file missing/blocked — switch to the link and let the next tap open it
+          musicOn = false;
+          if (CONFIG.music.link) {
+            musicMode = "link";
+            musicLabel.textContent = "tap again for the song 🎧";
+          } else {
+            musicLabel.textContent = "tap again 🙏";
+          }
+        });
+      } else {
+        music.pause();
+        musicBtn.classList.remove("is-on");
+        musicBtn.setAttribute("aria-pressed", "false");
+        musicLabel.textContent = CONFIG.music.labelOff;
+      }
+    });
+
+    /* ---------- screen 1: welcome ---------- */
+    $("#welcomeHeadline").textContent = fill(CONFIG.welcome.headline);
+    $("#welcomeSub").textContent      = fill(CONFIG.welcome.subtext);
+    $("#openBtn").textContent         = CONFIG.welcome.openButton;
+    $("#openBtn").addEventListener("click", () => goTo("screen-envelope"));
+
+    /* ---------- screen 2: envelope ---------- */
+    const envelope = $("#envelope");
+    function openEnvelope() {
+      if (envelope.classList.contains("is-open")) return;
+      envelope.classList.add("is-open");
+      const r = envelope.getBoundingClientRect();
+      heartBurstAt(r.left + r.width / 2, r.top + r.height / 2);
+      setTimeout(() => { startApology(); goTo("screen-apology"); }, 800);
+    }
+    envelope.addEventListener("click", openEnvelope);
+    envelope.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openEnvelope(); }
+    });
+
+    /* ---------- screen 3: apology messages ---------- */
+    const messageText = $("#messageText");
+    const nextBtn = $("#nextBtn");
+    const mascotMessage = $("#mascotMessage .mascot__face");
+    const moods = ["•ᴗ•", "◞‸◟", "｡•́︿•̀｡", "◕‿◕", "•︵•"];
+    let msgIndex = 0;
+
+    function showMessage(i) {
+      messageText.style.animation = "none";
+      void messageText.offsetWidth;
+      messageText.style.animation = "lineIn .5s ease forwards";
+      messageText.textContent = fill(CONFIG.messages[i]);
+      mascotMessage.textContent = pick(moods);
+      nextBtn.textContent = (i === CONFIG.messages.length - 1) ? "💗 I'm listening…" : pick(CONFIG.nextButtonLabels);
+      setProgress(i);
+    }
+    function startApology() { msgIndex = 0; showMessage(0); }
+
+    nextBtn.addEventListener("click", (e) => {
+      if (CONFIG.heartBurstOnMessages.includes(msgIndex + 1)) {
+        heartBurstAt(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2);
+      }
+      msgIndex++;
+      if (msgIndex < CONFIG.messages.length) {
+        showMessage(msgIndex);
+      } else {
+        setProgress(totalSteps - 1);
+        goTo("screen-question");
+      }
+    });
+
+    /* ---------- screen 4: the question ---------- */
+    $("#questionText").textContent = fill(CONFIG.question.text);
+    const yesBtn = $("#yesBtn");
+    const noBtn  = $("#noBtn");
+    yesBtn.textContent = CONFIG.question.yesButton;
+    noBtn.textContent  = CONFIG.question.noButton;
+    let dodgeCount = 0;
+
+    function dodgeNoButton() {
+      dodgeCount++;
+      noBtn.textContent = CONFIG.question.noTeases[(dodgeCount - 1) % CONFIG.question.noTeases.length];
+      noBtn.classList.add("is-dodging");
+      const pad = 20;
+      const maxX = innerWidth  - noBtn.offsetWidth  - pad;
+      const maxY = innerHeight - noBtn.offsetHeight - pad;
+      noBtn.style.left = Math.max(pad, rand(pad, maxX)) + "px";
+      noBtn.style.top  = Math.max(pad, rand(pad, maxY)) + "px";
+      yesBtn.style.transform = "scale(" + Math.min(1 + dodgeCount * 0.08, 1.5) + ")";
+    }
+    function resetNoButton() {
+      dodgeCount = 0;
+      noBtn.classList.remove("is-dodging");
+      noBtn.style.left = ""; noBtn.style.top = "";
+      noBtn.textContent = CONFIG.question.noButton;
+      yesBtn.style.transform = "";
+    }
+
+    noBtn.addEventListener("mouseenter", () => {
+      if (dodgeCount < CONFIG.question.dodgesBeforeClickable) dodgeNoButton();
+    });
+    noBtn.addEventListener("click", (e) => {
+      if (dodgeCount < CONFIG.question.dodgesBeforeClickable) { e.preventDefault(); dodgeNoButton(); return; }
+      showNoResponse();
+      goTo("screen-no");
+    });
+    yesBtn.addEventListener("click", (e) => {
+      resetNoButton();
+      heartBurstAt(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2);
+      confettiRain(2600);
+      showCelebration();
+      goTo("screen-celebration");
+    });
+
+    /* ---------- shared: render a list of lines ---------- */
+    function renderLines(container, lines) {
+      container.innerHTML = "";
+      lines.forEach((line, i) => {
+        const p = document.createElement("p");
+        p.textContent = fill(line);
+        p.style.animationDelay = i * 0.45 + "s";
+        container.appendChild(p);
+      });
+    }
+
+    /* ---------- screen 5: celebration ---------- */
+    function showCelebration() {
+      renderLines($("#celebrationLines"), CONFIG.celebration.lines);
+      $("#lastThingBtn").textContent = CONFIG.celebration.lastThingButton;
+      confettiRain(1800);
+      setTimeout(() => confettiRain(1600), 1200);
+    }
+    $("#lastThingBtn").addEventListener("click", () => { showLetter(); goTo("screen-letter"); });
+
+    /* ---------- screen 6: love letter ---------- */
+    function showLetter() {
+      $("#letterTitle").textContent = fill(CONFIG.letter.title);
+      $("#letterBody").textContent  = fill(CONFIG.letter.body);
+      $("#letterSign").textContent  = fill(CONFIG.letter.signature);
+      const wrap = $("#polaroids");
+      wrap.innerHTML = "";
+      CONFIG.polaroids.forEach((p, i) => {
+        const fig = document.createElement("figure");
+        fig.className = "polaroid";
+        fig.style.setProperty("--tilt", (i % 2 ? 3 : -3) + "deg");
+        const img = document.createElement("img");
+        img.src = p.src; img.alt = p.caption || "us";
+        img.addEventListener("error", () => { img.style.background = "#e7ddff"; img.removeAttribute("src"); });
+        const cap = document.createElement("span");
+        cap.textContent = p.caption || "";
+        fig.append(img, cap);
+        wrap.appendChild(fig);
+      });
+      setTimeout(() => confettiRain(1400), 300);
+    }
+    $("#restartBtn").addEventListener("click", restart);
+
+    /* ---------- screen 7: gentle "no" ---------- */
+    function showNoResponse() { renderLines($("#noLines"), CONFIG.noResponse.lines); }
+    $("#noRestartBtn").addEventListener("click", restart);
+
+    /* ---------- restart ---------- */
+    function restart() {
+      resetNoButton();
+      msgIndex = 0;
+      setProgress(-1);
+      envelope.classList.remove("is-open");
+      goTo("screen-welcome");
+    }
+
+    /* ---------- secret heart ---------- */
+    const secretHeart = $("#secretHeart");
+    const secretMsg = $("#secretMsg");
+    secretHeart.addEventListener("click", (e) => {
+      secretMsg.textContent = pick(CONFIG.secretMessages);
+      secretMsg.classList.add("is-show");
+      heartBurstAt(e.clientX || innerWidth - 30, e.clientY || innerHeight - 30);
+      clearTimeout(secretHeart._t);
+      secretHeart._t = setTimeout(() => secretMsg.classList.remove("is-show"), 3500);
+    });
+  });
+</script>
